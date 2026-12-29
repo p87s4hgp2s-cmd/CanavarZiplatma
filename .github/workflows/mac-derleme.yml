@@ -9,8 +9,14 @@ permissions:
   contents: read
 jobs:
   derle:
-    # xcode-27 türündeki Mac'ler hesaba atanmadığı için standart Mac kullanılır; araç sürümü Xcode 26.6 ile eşleşir.
-    runs-on: macos-26
+    # Yoğunlukta biri boş kalmazsa öbürü derlesin diye iki Mac türü birden denenir. Araç sürümü Xcode 26.6 ile eşleşir.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-26, islemci: arm64 }
+          - { mac: macos-26-intel, islemci: x64 }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
@@ -27,7 +33,7 @@ jobs:
       - name: Derle
         run: |
           set -o pipefail
-          dotnet build "$PROJE" -c Debug -r iossimulator-arm64 2>&1 | tee derle.txt || {
+          dotnet build "$PROJE" -c Debug -r iossimulator-${{ matrix.islemci }} 2>&1 | tee derle.txt || {
             grep -E "error" derle.txt | sort -u | head -8 | while IFS= read -r s; do echo "::error title=derleme::${s:0:900}"; done
             exit 1; }
       - name: Simülatörde aç
@@ -49,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-sonuc
+          name: iphone-sonuc-${{ matrix.islemci }}
           path: |
             ekran.png
             derle.txt
