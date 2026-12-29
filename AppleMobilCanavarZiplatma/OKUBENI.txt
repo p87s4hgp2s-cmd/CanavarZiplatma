@@ -1,0 +1,26 @@
+CANAVAR ZIPLATMA - iPHONE / iPAD SÜRÜMÜ     (iOS 15 ve üstü)
+
+NEDEN HAZIR BİR DOSYA YOK?
+Apple, iPhone uygulamasının son halinin Mac'te (Xcode 27.3) üretilmesini ve imzalanmasını şart koşar.
+Android'deki gibi dosyayı telefona atıp kurmak iPhone'da mümkün değildir.
+
+1) DENEME (ücretsiz, Apple hesabı gerekmez)
+   - github-hazirla.ps1 çalıştır: D:\AppleAraclari\github-paketi oluşur.
+   - github.com'da depo aç ve bu klasörün içindekileri gönder.
+     Herkese açık depoda standart Mac'ler ücretsizdir ama kodu herkes görür;
+     gizli depoda aylık sınırlı ücretsiz kullanım vardır, aşılırsa ücretlidir.
+   - Actions > "iPhone derleme" > Run workflow. Bitince "iphone-sonuc" içinde ekran görüntüsü olur.
+
+2) GERÇEK iPHONE'A KURMAK VE APP STORE
+   - Apple Developer Program üyeliği: yılda 99 dolar   https://developer.apple.com/programs/
+   - Üyelikten sonra imzalı sürüm için sertifika ve profil hazırlanır, derleme dosyasına imza adımı eklenir.
+   - Telefonda deneme TestFlight uygulamasıyla, yayın App Store Connect üzerinden yapılır.
+   - Mac'i olan bir tanıdık, kendi ücretsiz Apple hesabıyla Xcode üzerinden telefona geçici (7 günlük) kurabilir.
+
+3) REKLAM
+   Bu sürümde reklam yoktur. Yeri hazırdır: OyunGorunumu.OyunArasi.
+   iPhone için AdMob'da ayrı bir uygulama ve ayrı reklam birimi açmak gerekir.
+
+ORTAK KOD
+   Kurallar:  ..\CanavarZiplatma\Oyun.cs   (üç sürümde ortak)
+   Çizim:     ..\MobilCanavarZiplatma\Cizer.cs   (Android ve iPhone'da ortak)

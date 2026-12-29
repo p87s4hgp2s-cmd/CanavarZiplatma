@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CanavarZiplatma</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationId>com.canavarziplatma.oyun</ApplicationId>
+    <ApplicationTitle>Canavar Zıplatma</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- Rekor listesi JSON ile saklanır; iPhone'da da çalışması için bu iki ayar gerekir. -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <MtouchInterpreter>-all</MtouchInterpreter>
+  </PropertyGroup>
+
+  <!-- Kurallar masaüstüyle, çizim ve düğme yerleri Android sürümüyle ortaktır. -->
+  <ItemGroup>
+    <Compile Include="..\CanavarZiplatma\Oyun.cs" Link="Ortak\Oyun.cs" />
+    <Compile Include="..\CanavarZiplatma\RekorListesi.cs" Link="Ortak\RekorListesi.cs" />
+    <Compile Include="..\MobilCanavarZiplatma\Cizer.cs" Link="Ortak\Cizer.cs" />
+    <Using Include="System.Drawing" />
+    <BundleResource Include="PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
+  </ItemGroup>
+
+</Project>
