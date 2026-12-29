@@ -9,37 +9,48 @@ permissions:
   contents: read
 jobs:
   derle:
-    runs-on: xcode-27
+    # xcode-27 türündeki Mac'ler hesaba atanmadığı için standart Mac kullanılır; araç sürümü Xcode 26.6 ile eşleşir.
+    runs-on: macos-26
     timeout-minutes: 45
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       PROJE: AppleMobilCanavarZiplatma/AppleMobilCanavarZiplatma.csproj
     steps:
       - uses: actions/checkout@v4
       - name: .NET iOS araçları
         run: |
+          set -o pipefail
           echo '{ "sdk": { "version": "10.0.405", "rollForward": "disable" } }' > global.json
-          dotnet workload install ios --version 10.0.405.2
+          echo '{ "microsoft.net.sdk.ios": "26.5.10318/10.0.100" }' > "$RUNNER_TEMP/surum.json"
+          dotnet workload install ios --from-rollback-file "$RUNNER_TEMP/surum.json" 2>&1 | tee arac.txt || { echo "::error title=araclar::$(tail -5 arac.txt | tr '\n' ' ')"; exit 1; }
       - name: Derle
         run: |
-          derle() { dotnet build "$PROJE" -c Debug -r iossimulator-arm64; }
-          # Simge derleyicisi aynı sürüm simülatörü isterse indirip bir kez daha dener.
-          derle || { xcodebuild -downloadPlatform iOS; derle; }
+          set -o pipefail
+          dotnet build "$PROJE" -c Debug -r iossimulator-arm64 2>&1 | tee derle.txt || {
+            grep -E "error" derle.txt | sort -u | head -8 | while IFS= read -r s; do echo "::error title=derleme::${s:0:900}"; done
+            exit 1; }
       - name: Simülatörde aç
         run: |
           UYGULAMA=$(find AppleMobilCanavarZiplatma/bin -name "*.app" -maxdepth 5 | head -1)
-          TELEFON=$(xcrun simctl list devices available | grep -E "iPhone 17 \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          TELEFON=$(xcrun simctl list devices available | grep -E "iPhone 17 \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot "$TELEFON"
           xcrun simctl bootstatus "$TELEFON" -b
           xcrun simctl install "$TELEFON" "$UYGULAMA"
           xcrun simctl launch "$TELEFON" com.canavarziplatma.oyun
-          sleep 15
+          sleep 20
           xcrun simctl io "$TELEFON" screenshot ekran.png
-          xcrun simctl spawn "$TELEFON" launchctl list | grep com.canavarziplatma.oyun
+          if xcrun simctl spawn "$TELEFON" launchctl list | grep com.canavarziplatma.oyun; then
+            echo "::notice title=simulator::Uygulama açıldı ve 20 saniye sonra hâlâ çalışıyor."
+          else
+            echo "::error title=simulator::Uygulama açıldıktan sonra kapandı."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: iphone-sonuc
-          path: ekran.png
+          path: |
+            ekran.png
+            derle.txt
           if-no-files-found: warn

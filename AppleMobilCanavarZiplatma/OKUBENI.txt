@@ -1,7 +1,7 @@
 CANAVAR ZIPLATMA - iPHONE / iPAD SÜRÜMÜ     (iOS 15 ve üstü)
 
 NEDEN HAZIR BİR DOSYA YOK?
-Apple, iPhone uygulamasının son halinin Mac'te (Xcode 27.3) üretilmesini ve imzalanmasını şart koşar.
+Apple, iPhone uygulamasının son halinin Mac'te (Xcode) üretilmesini ve imzalanmasını şart koşar.
 Android'deki gibi dosyayı telefona atıp kurmak iPhone'da mümkün değildir.
 
 1) DENEME (ücretsiz, Apple hesabı gerekmez)
