@@ -1,7 +1,10 @@
 # GitHub'ın Mac'inde uygulamayı derler, iPhone simülatöründe açar ve ekran görüntüsünü saklar.
 # Apple hesabı gerektirmez. Gerçek telefona kurulacak imzalı sürüm için Apple geliştirici hesabı gerekir.
 name: iPhone derleme
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

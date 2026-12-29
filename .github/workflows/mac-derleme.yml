@@ -1,0 +1,45 @@
+# GitHub'ın Mac'inde uygulamayı derler, iPhone simülatöründe açar ve ekran görüntüsünü saklar.
+# Apple hesabı gerektirmez. Gerçek telefona kurulacak imzalı sürüm için Apple geliştirici hesabı gerekir.
+name: iPhone derleme
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  derle:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      PROJE: AppleMobilCanavarZiplatma/AppleMobilCanavarZiplatma.csproj
+    steps:
+      - uses: actions/checkout@v4
+      - name: .NET iOS araçları
+        run: |
+          echo '{ "sdk": { "version": "10.0.405", "rollForward": "disable" } }' > global.json
+          dotnet workload install ios --version 10.0.405.2
+      - name: Derle
+        run: |
+          derle() { dotnet build "$PROJE" -c Debug -r iossimulator-arm64; }
+          # Simge derleyicisi aynı sürüm simülatörü isterse indirip bir kez daha dener.
+          derle || { xcodebuild -downloadPlatform iOS; derle; }
+      - name: Simülatörde aç
+        run: |
+          UYGULAMA=$(find AppleMobilCanavarZiplatma/bin -name "*.app" -maxdepth 5 | head -1)
+          TELEFON=$(xcrun simctl list devices available | grep -E "iPhone 17 \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$TELEFON"
+          xcrun simctl bootstatus "$TELEFON" -b
+          xcrun simctl install "$TELEFON" "$UYGULAMA"
+          xcrun simctl launch "$TELEFON" com.canavarziplatma.oyun
+          sleep 15
+          xcrun simctl io "$TELEFON" screenshot ekran.png
+          xcrun simctl spawn "$TELEFON" launchctl list | grep com.canavarziplatma.oyun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-sonuc
+          path: ekran.png
+          if-no-files-found: warn
