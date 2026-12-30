@@ -1,0 +1,47 @@
+# Gerçek iPhone için imzasız kurulum paketi (IPA) üretir. İmza, kurulum sırasında kullanıcının kendi Apple hesabıyla atılır.
+name: Telefon paketi
+on:
+  push:
+    branches: [telefon-paketi]
+permissions:
+  contents: read
+jobs:
+  paketle:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      PROJE: AppleMobilCanavarZiplatma/AppleMobilCanavarZiplatma.csproj
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araçlar
+        run: |
+          set -o pipefail
+          echo '{ "sdk": { "version": "10.0.405", "rollForward": "disable" } }' > global.json
+          echo '{ "microsoft.net.sdk.ios": "26.5.10318/10.0.100" }' > "$RUNNER_TEMP/surum.json"
+          dotnet workload install ios --from-rollback-file "$RUNNER_TEMP/surum.json" 2>&1 | tee arac.txt || { echo "::error title=araclar::$(tail -5 arac.txt | tr '\n' ' ')"; exit 1; }
+      - name: Derle
+        run: |
+          set -o pipefail
+          mkdir -p sonuc
+          dotnet build "$PROJE" -c Release -r ios-arm64 -p:EnableCodeSigning=false 2>&1 | tee sonuc/derle.txt || {
+            grep -E "error" sonuc/derle.txt | sort -u | head -8 | while IFS= read -r s; do echo "::error title=derleme::${s:0:900}"; done
+            exit 1; }
+      - name: Paketle
+        run: |
+          set -e
+          UYG=$(find AppleMobilCanavarZiplatma/bin/Release -name "*.app" -maxdepth 4 | head -1)
+          AD=$(/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "$UYG/Info.plist")
+          MIMARI=$(lipo -archs "$UYG/$AD")
+          PLATFORM=$(xcrun vtool -show-build "$UYG/$AD" | grep platform | tr -s ' ')
+          EN_AZ=$(/usr/libexec/PlistBuddy -c "Print MinimumOSVersion" "$UYG/Info.plist")
+          [ "$MIMARI" = arm64 ]
+          mkdir Payload && cp -R "$UYG" Payload/
+          zip -qry sonuc/CanavarZiplatma.ipa Payload
+          echo "::notice title=paket::$(du -h sonuc/CanavarZiplatma.ipa | cut -f1) | $MIMARI | $PLATFORM | en az iOS $EN_AZ"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-paketi
+          path: sonuc
