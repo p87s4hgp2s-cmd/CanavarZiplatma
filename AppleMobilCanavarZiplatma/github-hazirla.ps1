@@ -2,7 +2,7 @@
 $kok = (Resolve-Path "$PSScriptRoot\..").Path
 $hedef = 'D:\AppleAraclari\github-paketi'
 $dosyalar = 'CanavarZiplatma\Oyun.cs', 'CanavarZiplatma\RekorListesi.cs', 'MobilCanavarZiplatma\Cizer.cs'
-robocopy "$PSScriptRoot" "$hedef\AppleMobilCanavarZiplatma" /MIR /XD bin obj .vs /NFL /NDL /NJH /NJS | Out-Null
+robocopy "$PSScriptRoot" "$hedef\AppleMobilCanavarZiplatma" /MIR /XD bin obj .vs iphone-sonuc* /XF *.zip /NFL /NDL /NJH /NJS | Out-Null
 foreach ($d in $dosyalar) {
     New-Item -ItemType Directory -Force (Split-Path "$hedef\$d") | Out-Null
     Copy-Item -LiteralPath "$kok\$d" "$hedef\$d" -Force

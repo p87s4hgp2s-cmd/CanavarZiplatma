@@ -14,6 +14,8 @@
     <!-- Rekor listesi JSON ile saklanır; iPhone'da da çalışması için bu iki ayar gerekir. -->
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <MtouchInterpreter>-all</MtouchInterpreter>
+    <!-- "-p:Deneme=true" kendi kendine oynayan deneme sürümünü derler. -->
+    <DefineConstants Condition="'$(Deneme)' == 'true'">$(DefineConstants);DENEME</DefineConstants>
   </PropertyGroup>
 
   <!-- Kurallar masaüstüyle, çizim ve düğme yerleri Android sürümüyle ortaktır. -->

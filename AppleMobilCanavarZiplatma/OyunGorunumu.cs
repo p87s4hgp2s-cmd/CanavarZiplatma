@@ -7,7 +7,7 @@ using UIKit;
 namespace CanavarZiplatma;
 
 /// <summary>Oyunu çizen ve dokunmaları oyuna ileten ekran.</summary>
-public sealed class OyunGorunumu : UIView
+public sealed partial class OyunGorunumu : UIView
 {
     private readonly Oyun _oyun = new();
     private readonly RekorListesi _rekorlar;
@@ -63,6 +63,7 @@ public sealed class OyunGorunumu : UIView
         {
             float sure = (float)_saat.Elapsed.TotalSeconds;
             _saat.Restart();
+            DenemeAdimi(ref sure);
             _oyun.Ilerlet(sure);
             DurumuIzle();
             SetNeedsDisplay();
@@ -115,12 +116,17 @@ public sealed class OyunGorunumu : UIView
     {
         var (oran, x, y) = Olcek();
         if (oran <= 0) return;
+        DenemeDokunusu();
         foreach (var dokunus in touches.ToArray<UITouch>())
         {
             var p = dokunus.LocationInView(this);
             Dokunuldu(new PointF(((float)p.X - x) / oran, ((float)p.Y - y) / oran));
         }
     }
+
+    // Yalnızca deneme derlemesinde (deneme\OtomatikDeneme.cs) içi doludur; normal sürümde hiç çağrılmaz.
+    partial void DenemeAdimi(ref float sure);
+    partial void DenemeDokunusu();
 
     private void Dokunuldu(PointF p)
     {
